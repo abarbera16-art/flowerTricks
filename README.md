@@ -12,8 +12,8 @@ Todos los recursos finales optimizados se alojan exclusivamente bajo rutas relat
 | :--- | :--- | :--- | :--- | :--- |
 | **Fotografías de catálogo, Hero y banners (8 imágenes)** | **WebP** (`image/webp`) en 2 tamaños (`600w` y nativo `800w`/`1000w`/`1600w`) | **JPEG** (`image/jpeg`) con dimensiones idénticas | `<picture>` + `<source srcset="..." sizes="..." type="image/webp">` + `<img width="..." height="...">` | Reducción del 35 %–82 % de peso, `CLS = 0`, `fetchpriority="high"` en LCP y `loading="lazy"` en el resto. |
 | **Isotipo e iconografía UI** | **SVG vectorial** (`logo-flor.svg` e iconos `<svg>` inline) | Nativo universal HTML5 | `<img src="src/media/img/logo-flor.svg">` y `<svg aria-hidden="true">` | Escalado infinito sin pixelación (8,8 KB) y adaptación automática a `currentColor` en modo claro/oscuro. |
-| **Vídeo del taller (`1280×720`, 10 s)** | **WebM VP9** (`video/webm`, **592,6 KB**) | **MP4 H.264** (`video/mp4`, **1.316,8 KB**) + enlace de descarga | Diapositiva 2 del Hero y vista clickable *Media* (`<video controls preload="metadata" playsinline poster="...">`) + `<track kind="captions">` | El navegador prioriza `.webm` (-55 % frente al `.mp4`), sin `autoplay`, integrado en el Hero original y en *Media*. |
-| **Audio ambiental (15,26 s) y SFX** | **OGG Vorbis** (`audio/ogg`, **11,7 KB**) | **MP3** (`audio/mpeg`, **63,8 KB**) + enlace de descarga | Vista clickable *Media* (`<figure class="media-audio">` + `<audio id="audio-principal" controls>`) + `src/js/media.js` (`defer`) | Ahorro del 81,6 % en OGG; eventos `play`, `pause` y `ended` actualizan `aria-live="polite"` y animan `<canvas>`. |
+| **Vídeo del taller (`1280×720`, 10 s)** | **WebM VP9** (`video/webm`, **592,6 KB**) | **MP4 H.264** (`video/mp4`, **1.316,8 KB**) + enlace de descarga | Diapositiva 2 del Hero (`autoplay muted playsinline` con control circular propio) y vista *Media* (`<video controls preload="metadata" playsinline poster="...">`) + `<track kind="captions">` | El navegador prioriza `.webm` (-55 % frente al `.mp4`), con controles nativos en *Media* y reproducción fluida en el Hero. |
+| **Audio ambiental (15,26 s) y SFX** | **OGG Vorbis** (`audio/ogg`, **11,7 KB**) | **MP3** (`audio/mpeg`, **63,8 KB**) + enlace de descarga | Vista *Media* (`<figure class="media-audio">` + `<audio id="audio-principal" controls>`), `src/js/media.js` y botón global de silencio en el carrusel | Ahorro del 81,6 % en OGG; eventos `play`, `pause` y `ended` actualizan `aria-live="polite"` y animan `<canvas>`, con silencio global persistente. |
 
 ---
 
@@ -62,7 +62,7 @@ flowerTricks/
 ├── .gitignore
 ├── .prettierignore
 ├── .prettierrc
-├── index.html                        # HTML5 raíz (lang="es", favicon SVG, media.js con defer)
+├── index.html                        # HTML5 raíz (lang="es", favicon SVG, media.js diferido)
 ├── LICENCIAS.md                      # Autoría, licencias y comparativa de optimización
 ├── package.json
 ├── README.md
@@ -85,10 +85,10 @@ flowerTricks/
     ├── main.jsx
     ├── components/
     │   ├── CartView.jsx
-    │   ├── Footer.jsx
-    │   ├── Header.jsx
-    │   ├── HeroCarousel.jsx          # Carrusel Hero con <picture> y vídeo .webm/.mp4 con controls
-    │   ├── MediaView.jsx             # Vista clickable "Media" (vídeo, audio, estado y canvas)
+    │   ├── Footer.jsx                # Pie con acordeón móvil y columna "Media" a la derecha de "Síguenos"
+    │   ├── Header.jsx                # Cabecera centrada en el eje real con CSS Grid (1fr auto 1fr)
+    │   ├── HeroCarousel.jsx          # Carrusel Hero con <picture>, vídeo autoplay y silencio global
+    │   ├── MediaView.jsx             # Vista clickable "Media" (vídeo controls, audio controls y canvas)
     │   ├── MobileBottomNav.jsx
     │   ├── ProductCard.jsx
     │   ├── ProductDetailView.jsx
@@ -104,7 +104,7 @@ flowerTricks/
     │   └── video/                    # rosas-eucalipto-hero (.webm, .mp4 y .vtt)
     ├── scss/
     │   ├── abstracts/                # _fonts.scss, _mixins.scss, _variables.scss
-    │   ├── components/               # Parciales BEM (_hero, _media-showcase, _cart, etc.)
+    │   ├── components/               # Parciales BEM (_hero, _media-view, _footer, _cart, etc.)
     │   └── main.scss                 # Punto de entrada Sass y reglas base img/picture
     ├── utils/
     │   └── soundEffects.js
