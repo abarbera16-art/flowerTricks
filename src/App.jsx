@@ -3,6 +3,7 @@ import Header from './components/Header';
 import SidebarMenu from './components/SidebarMenu';
 import HeroCarousel from './components/HeroCarousel';
 import ProductCard from './components/ProductCard';
+import MediaShowcase from './components/MediaShowcase';
 import ProductDetailView from './components/ProductDetailView';
 import CartView from './components/CartView';
 import Footer from './components/Footer';
@@ -391,6 +392,9 @@ export default function App() {
                 </div>
               )}
             </section>
+
+            {/* Sección Multimedia Semántica: Vídeo (.webm/.mp4), Audio (.ogg/.mp3) y Canvas */}
+            {!isFiltering && <MediaShowcase />}
           </main>
         )}
 

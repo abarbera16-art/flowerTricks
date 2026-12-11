@@ -1,27 +1,48 @@
 /**
  * FLOWER TRICKS — Gestor de efectos de sonido de interfaz
- * Precarga los audios estáticos locales y reproduce instancias clonadas para evitar cortes.
+ * Precarga los audios locales en src/media/audio priorizando OGG con respaldo MP3.
  */
 
-const SOUND_PATHS = {
-  addCart: '/media/audio/add-cart.mp3',
-  favorite: '/media/audio/favorite.mp3',
-  darkMode: '/media/audio/dark-mode.mp3',
-  removeCart: '/media/audio/remove-cart.mp3',
+const SOUND_FILES = {
+  addCart: {
+    ogg: 'src/media/audio/add-cart.ogg',
+    mp3: 'src/media/audio/add-cart.mp3',
+  },
+  favorite: {
+    ogg: 'src/media/audio/favorite.ogg',
+    mp3: 'src/media/audio/favorite.mp3',
+  },
+  darkMode: {
+    ogg: 'src/media/audio/dark-mode.ogg',
+    mp3: 'src/media/audio/dark-mode.mp3',
+  },
+  removeCart: {
+    ogg: 'src/media/audio/remove-cart.ogg',
+    mp3: 'src/media/audio/remove-cart.mp3',
+  },
 };
 
 const preloadedAudioMap = new Map();
+
+function supportsOggAudio() {
+  if (typeof Audio === 'undefined') return false;
+  const probe = new Audio();
+  return Boolean(
+    probe.canPlayType && probe.canPlayType('audio/ogg; codecs="vorbis"').replace('no', '')
+  );
+}
 
 function getOrCreateAudio(soundKey) {
   if (typeof window === 'undefined' || typeof Audio === 'undefined') {
     return null;
   }
 
-  const src = SOUND_PATHS[soundKey];
-  if (!src) return null;
+  const pair = SOUND_FILES[soundKey];
+  if (!pair) return null;
 
   if (!preloadedAudioMap.has(soundKey)) {
-    const audio = new Audio(src);
+    const chosenSrc = supportsOggAudio() ? pair.ogg : pair.mp3;
+    const audio = new Audio(chosenSrc);
     audio.preload = 'auto';
     audio.volume = 1.0;
     preloadedAudioMap.set(soundKey, audio);
@@ -34,7 +55,7 @@ function getOrCreateAudio(soundKey) {
  * Precarga todos los efectos de sonido en memoria del navegador.
  */
 export function preloadSounds() {
-  Object.keys(SOUND_PATHS).forEach((soundKey) => {
+  Object.keys(SOUND_FILES).forEach((soundKey) => {
     const audio = getOrCreateAudio(soundKey);
     if (audio) {
       audio.load();
@@ -51,7 +72,6 @@ export function playSound(soundKey) {
   if (!baseAudio) return;
 
   try {
-    // Clonamos la instancia precargada para evitar cortes en clics rápidos (p. ej. favorite.mp3)
     const instance = baseAudio.cloneNode();
     instance.volume = 1.0;
     instance.currentTime = 0;
