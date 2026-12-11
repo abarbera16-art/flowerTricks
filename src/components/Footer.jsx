@@ -101,8 +101,9 @@ export default function Footer() {
               >
                 <span>Ayuda</span>
                 <span
-                  className="ft-footer__accordion-icon"
-                  style={{ transform: openCol === 'ayuda' ? 'rotate(90deg)' : 'none' }}
+                  className={`ft-footer__accordion-icon${
+                    openCol === 'ayuda' ? ' ft-footer__accordion-icon--open' : ''
+                  }`}
                   aria-hidden="true"
                 >
                   ›
@@ -171,8 +172,9 @@ export default function Footer() {
               >
                 <span>Empresa</span>
                 <span
-                  className="ft-footer__accordion-icon"
-                  style={{ transform: openCol === 'empresa' ? 'rotate(90deg)' : 'none' }}
+                  className={`ft-footer__accordion-icon${
+                    openCol === 'empresa' ? ' ft-footer__accordion-icon--open' : ''
+                  }`}
                   aria-hidden="true"
                 >
                   ›
@@ -241,8 +243,9 @@ export default function Footer() {
               >
                 <span>Métodos de pago</span>
                 <span
-                  className="ft-footer__accordion-icon"
-                  style={{ transform: openCol === 'pagos' ? 'rotate(90deg)' : 'none' }}
+                  className={`ft-footer__accordion-icon${
+                    openCol === 'pagos' ? ' ft-footer__accordion-icon--open' : ''
+                  }`}
                   aria-hidden="true"
                 >
                   ›
@@ -289,8 +292,9 @@ export default function Footer() {
               >
                 <span>Síguenos</span>
                 <span
-                  className="ft-footer__accordion-icon"
-                  style={{ transform: openCol === 'social' ? 'rotate(90deg)' : 'none' }}
+                  className={`ft-footer__accordion-icon${
+                    openCol === 'social' ? ' ft-footer__accordion-icon--open' : ''
+                  }`}
                   aria-hidden="true"
                 >
                   ›

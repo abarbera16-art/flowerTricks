@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { TOP_SALES_PREVIEW, SIDEBAR_CATEGORIES } from '../data/mockData';
+import ResponsivePicture from './ResponsivePicture';
 
 export default function SidebarMenu({
   searchQuery = '',
@@ -97,9 +98,10 @@ export default function SidebarMenu({
                     {item.name}
                   </span>
                   <span
-                    className="ft-sidebar__category-indicator"
+                    className={`ft-sidebar__category-indicator${
+                      isExpanded ? ' ft-sidebar__category-indicator--expanded' : ''
+                    }`}
                     aria-hidden="true"
-                    style={{ transform: isExpanded ? 'rotate(90deg)' : 'none' }}
                   >
                     ›
                   </span>
@@ -118,11 +120,15 @@ export default function SidebarMenu({
                         .toFixed(2)
                         .replace('.', ',')} euros`}
                     >
-                      <img
-                        src={item.featuredProduct.image}
-                        alt="" // Vacío porque el texto visible accesible ya identifica el botón
+                      <ResponsivePicture
+                        srcSetWebp={item.featuredProduct.imageSrcSet}
+                        fallbackSrc={item.featuredProduct.imageFallback}
+                        sizes="(max-width: 767px) 92vw, 225px"
+                        alt=""
+                        width={item.featuredProduct.imageWidth}
+                        height={item.featuredProduct.imageHeight}
+                        pictureClassName="ft-sidebar__picture"
                         className="ft-sidebar__featured-img"
-                        loading="lazy"
                       />
                       <p className="ft-sidebar__preview-name">
                         {item.featuredProduct.name}

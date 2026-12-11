@@ -147,6 +147,10 @@
   &__accordion-icon {
     font-size: 0.75rem;
     transition: transform 0.2s ease;
+
+    &--open {
+      transform: rotate(90deg);
+    }
   }
 
   &__list {

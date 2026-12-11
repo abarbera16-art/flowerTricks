@@ -113,6 +113,10 @@
   &__category-indicator {
     font-size: 0.75rem;
     transition: transform 0.2s ease;
+
+    &--expanded {
+      transform: rotate(90deg);
+    }
   }
 
   &__preview {

@@ -1,3 +1,5 @@
+import ResponsivePicture from './ResponsivePicture';
+
 export default function ProductCard({
   product,
   isWishlisted,
@@ -73,11 +75,15 @@ export default function ProductCard({
         onClick={() => onSelectProduct && onSelectProduct(product.id)}
         aria-label={`Ver detalle y ficha completa de ${product.name}`}
       >
-        <img
-          src={product.image}
+        <ResponsivePicture
+          srcSetWebp={product.imageSrcSet}
+          fallbackSrc={product.imageFallback}
+          sizes="(max-width: 575px) 100vw, (max-width: 991px) 50vw, 25vw"
           alt={product.alt || product.name}
+          width={product.imageWidth}
+          height={product.imageHeight}
+          pictureClassName="ft-card__picture"
           className="ft-card__image rounded-0"
-          loading="lazy"
         />
       </button>
     </article>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ResponsivePicture from './ResponsivePicture';
 
 export default function ProductDetailView({
   product,
@@ -49,10 +50,16 @@ export default function ProductDetailView({
         {/* Columna Izquierda: Fotografía Grande en proporción */}
         <div className="col-12 col-md-6">
           <div className="ft-product-detail__image-container">
-            <img
-              src={product.image}
+            <ResponsivePicture
+              srcSetWebp={product.imageSrcSet}
+              fallbackSrc={product.imageFallback}
+              sizes="(max-width: 767px) 100vw, (max-width: 1399px) 50vw, 636px"
               alt={product.alt || product.name}
+              width={product.imageWidth}
+              height={product.imageHeight}
+              pictureClassName="ft-product-detail__picture"
               className="ft-product-detail__image"
+              priority
             />
           </div>
         </div>

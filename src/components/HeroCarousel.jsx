@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { HERO_SLIDES } from '../data/mockData';
+import ResponsivePicture from './ResponsivePicture';
 
 export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow }) {
   // Inicia en índice 1 ("Rosa centifolia") tal como estipula el diseño original
@@ -7,7 +8,6 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
   const [isPaused, setIsPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const isHoveredRef = useRef(false);
-  const heroVideoRef = useRef(null);
 
   // Detección de preferencia de movimiento reducido (WCAG 2.2.2)
   useEffect(() => {
@@ -19,21 +19,6 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
-
-  // Sincronización del vídeo del banner central con pausa o movimiento reducido
-  useEffect(() => {
-    const videoEl = heroVideoRef.current;
-    if (!videoEl) return;
-
-    if (prefersReducedMotion || isPaused || activeIndex !== 1) {
-      videoEl.pause();
-    } else {
-      const playPromise = videoEl.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
-      }
-    }
-  }, [activeIndex, isPaused, prefersReducedMotion]);
 
   // Autoavance cada 4500 ms con pausa en interacción o movimiento reducido
   useEffect(() => {
@@ -79,11 +64,9 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
     >
       {/* Pista deslizante horizontal */}
       <div
-        className="ft-hero__track"
-        style={{
-          transform: `translateX(-${activeIndex * 100}%)`,
-          transition: prefersReducedMotion ? 'none' : undefined,
-        }}
+        className={`ft-hero__track ft-hero__track--slide-${activeIndex}${
+          prefersReducedMotion ? ' ft-hero__track--no-motion' : ''
+        }`}
         aria-live={isPaused ? 'polite' : 'off'}
       >
         {HERO_SLIDES.map((slide, index) => {
@@ -94,30 +77,22 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
             <div
               key={slide.id}
               className="ft-hero__slide"
+              role="group"
+              aria-roledescription="diapositiva"
               aria-hidden={!isActive}
               aria-label={`Diapositiva ${index + 1} de ${HERO_SLIDES.length}`}
             >
-              {slide.video ? (
-                <video
-                  ref={heroVideoRef}
-                  src={slide.video}
-                  poster={slide.image}
-                  className="ft-hero__image ft-hero__video"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  aria-label={slide.alt || slide.title}
-                />
-              ) : (
-                <img
-                  src={slide.image}
-                  alt={slide.alt || slide.title}
-                  className="ft-hero__image"
-                  loading={index === 1 ? 'eager' : 'lazy'}
-                />
-              )}
+              <ResponsivePicture
+                srcSetWebp={slide.imageSrcSet}
+                fallbackSrc={slide.imageFallback}
+                sizes="100vw"
+                alt={slide.alt || slide.title}
+                width={slide.imageWidth}
+                height={slide.imageHeight}
+                pictureClassName="ft-hero__picture"
+                className="ft-hero__image"
+                priority={index === 1}
+              />
 
               <div className="ft-hero__caption">
                 <h2 className="ft-hero__title">{slide.title}</h2>

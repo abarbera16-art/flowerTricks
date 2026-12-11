@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { getProductById } from '../data/mockData';
+import { getProductById, MEDIA_IMAGES } from '../data/mockData';
+import ResponsivePicture from './ResponsivePicture';
 
 export default function CartView({
   cartItems = [],
@@ -145,11 +146,15 @@ export default function CartView({
                     return (
                       <div key={product.id} className="col-12 col-sm-6 col-md-4">
                         <article className="ft-card">
-                          <img
-                            src={product.image}
+                          <ResponsivePicture
+                            srcSetWebp={product.imageSrcSet}
+                            fallbackSrc={product.imageFallback}
+                            sizes="(max-width: 575px) 100vw, (max-width: 767px) 50vw, 33vw"
                             alt={product.alt || product.name}
+                            width={product.imageWidth}
+                            height={product.imageHeight}
+                            pictureClassName="ft-cart__picture"
                             className="ft-cart__item-img"
-                            loading="lazy"
                           />
                           <div className="d-flex justify-content-between align-items-start mt-1">
                             <div>
@@ -334,11 +339,15 @@ export default function CartView({
               wishlistProducts.map((product) => (
                 <div key={product.id} className="col-12 col-sm-6 col-md-4 col-lg-3">
                   <article className="ft-card">
-                    <img
-                      src={product.image}
+                    <ResponsivePicture
+                      srcSetWebp={product.imageSrcSet}
+                      fallbackSrc={product.imageFallback}
+                      sizes="(max-width: 575px) 100vw, (max-width: 767px) 50vw, 25vw"
                       alt={product.alt || product.name}
+                      width={product.imageWidth}
+                      height={product.imageHeight}
+                      pictureClassName="ft-cart__picture"
                       className="ft-cart__item-img"
-                      loading="lazy"
                     />
                     <div className="d-flex justify-content-between align-items-start mt-2">
                       <div>
@@ -350,8 +359,7 @@ export default function CartView({
                       <div className="d-flex gap-1">
                         <button
                           type="button"
-                          className="ft-btn-cta py-1 px-2"
-                          style={{ fontSize: '0.75rem' }}
+                          className="ft-btn-cta ft-btn-cta--xs py-1 px-2"
                           onClick={() => onAddToCart(product.id)}
                           aria-label={`Pasar ${product.name} a la cesta`}
                         >
@@ -394,11 +402,15 @@ export default function CartView({
         className="ft-cart__banner w-100"
         aria-label="Promoción especial de temporada"
       >
-        <img
-          src="/media/img/rosas-carmesi-lluvia.webp"
+        <ResponsivePicture
+          srcSetWebp={MEDIA_IMAGES.rosasCarmesiLluvia.imageSrcSet}
+          fallbackSrc={MEDIA_IMAGES.rosasCarmesiLluvia.imageFallback}
+          sizes="100vw"
           alt="Fondo de rosas carmesí y rosadas con gotas de rocío para promoción de rebajas"
+          width={MEDIA_IMAGES.rosasCarmesiLluvia.imageWidth}
+          height={MEDIA_IMAGES.rosasCarmesiLluvia.imageHeight}
+          pictureClassName="ft-cart__banner-picture"
           className="ft-cart__banner-img"
-          loading="lazy"
         />
         <div className="ft-cart__banner-overlay">
           <p className="ft-cart__banner-overlay__top">REBAJAS</p>
