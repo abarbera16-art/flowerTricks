@@ -23,6 +23,45 @@ const SOUND_FILES = {
 };
 
 const preloadedAudioMap = new Map();
+const activeAudioInstances = new Set();
+
+let globalSoundMuted = (() => {
+  try {
+    return (
+      typeof localStorage !== 'undefined' &&
+      localStorage.getItem('ft_sound_muted') === 'true'
+    );
+  } catch {
+    return false;
+  }
+})();
+
+/**
+ * Activa o desactiva el silencio global de todos los sonidos de la web.
+ * @param {boolean} muted
+ */
+export function setGlobalSoundMuted(muted) {
+  globalSoundMuted = Boolean(muted);
+  if (globalSoundMuted) {
+    activeAudioInstances.forEach((instance) => {
+      try {
+        instance.muted = true;
+        instance.pause();
+      } catch {
+        // Ignorar errores al detener instancias activas
+      }
+    });
+    activeAudioInstances.clear();
+  }
+}
+
+/**
+ * Indica si el silencio global está activo.
+ * @returns {boolean}
+ */
+export function isGlobalSoundMuted() {
+  return globalSoundMuted;
+}
 
 function supportsOggAudio() {
   if (typeof Audio === 'undefined') return false;
@@ -68,17 +107,27 @@ export function preloadSounds() {
  * @param {'addCart' | 'favorite' | 'darkMode' | 'removeCart'} soundKey
  */
 export function playSound(soundKey) {
+  if (globalSoundMuted) return;
+
   const baseAudio = getOrCreateAudio(soundKey);
   if (!baseAudio) return;
 
   try {
     const instance = baseAudio.cloneNode();
+    instance.muted = globalSoundMuted;
     instance.volume = 1.0;
     instance.currentTime = 0;
 
+    const cleanup = () => {
+      activeAudioInstances.delete(instance);
+    };
+    activeAudioInstances.add(instance);
+    instance.addEventListener('ended', cleanup, { once: true });
+    instance.addEventListener('pause', cleanup, { once: true });
+
     const playPromise = instance.play();
     if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {});
+      playPromise.catch(cleanup);
     }
   } catch {
     // Ignorar errores en entornos sin reproducción de audio

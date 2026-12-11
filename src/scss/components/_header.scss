@@ -3,12 +3,34 @@
 
 // Bloque BEM: Header
 .ft-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 0.5rem;
   min-height: 76px;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
   background-color: var(--ft-bg-primary);
   transition: border-bottom-color 0.25s ease;
 
   &--bordered {
     border-bottom: 1.5px solid var(--ft-divider-line);
+  }
+
+  &__left {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  &__center {
+    grid-column: 2;
+    justify-self: center;
+  }
+
+  &__right {
+    grid-column: 3;
+    justify-self: end;
   }
 
   &__logo {
@@ -24,7 +46,14 @@
     padding: 0.2rem 0.6rem;
     border-radius: 0.375rem;
     line-height: 1.1;
+    white-space: nowrap;
     @include interactive-button(1.04, 1px, transparent, var(--ft-brand-color));
+
+    @media (max-width: 359.98px) {
+      font-size: 1.15rem;
+      word-spacing: 0.25rem;
+      padding: 0.2rem 0.35rem;
+    }
   }
 
   &__badge {

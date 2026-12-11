@@ -1,6 +1,6 @@
 import { SHOWCASE_MEDIA } from '../data/mockData';
 
-export default function MediaView({ onBack }) {
+export default function MediaView({ onBack, isSoundMuted = false }) {
   const { video, audio, logoSvg } = SHOWCASE_MEDIA;
 
   return (
@@ -52,6 +52,7 @@ export default function MediaView({ onBack }) {
                 id="video-media"
                 className="ft-media-view__video"
                 controls
+                muted={isSoundMuted}
                 preload="metadata"
                 playsInline
                 poster={video.poster}
@@ -115,6 +116,7 @@ export default function MediaView({ onBack }) {
                   id="audio-principal"
                   className="ft-media-view__audio"
                   controls
+                  muted={isSoundMuted}
                   preload="metadata"
                 >
                   <source src={audio.ogg} type="audio/ogg" />

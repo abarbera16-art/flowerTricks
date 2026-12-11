@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export default function Footer({ onNavigateMedia }) {
+export default function Footer({ onNavigateMedia, currentView }) {
   const [email, setEmail] = useState('');
   const [feedback, setFeedback] = useState({ text: '', type: '' });
   const [isDesktop, setIsDesktop] = useState(true);
@@ -84,10 +84,10 @@ export default function Footer({ onNavigateMedia }) {
         </p>
       </div>
 
-      {/* 2. Grid Central (4 Columnas inspiradas en Pull&Bear con Acordeón Móvil) */}
+      {/* 2. Grid Central (5 Columnas con Acordeón Móvil y columna compacta Media) */}
       <div className="row ft-footer__nav-grid">
         {/* Columna 1: Ayuda */}
-        <div className="col-12 col-md-6 col-lg-3 ft-footer__col">
+        <div className="col-12 col-md-6 col-lg ft-footer__col">
           {isDesktop ? (
             <h2 className="ft-footer__col-title">Ayuda</h2>
           ) : (
@@ -158,7 +158,7 @@ export default function Footer({ onNavigateMedia }) {
         </div>
 
         {/* Columna 2: Empresa */}
-        <div className="col-12 col-md-6 col-lg-3 ft-footer__col">
+        <div className="col-12 col-md-6 col-lg ft-footer__col">
           {isDesktop ? (
             <h2 className="ft-footer__col-title">Empresa</h2>
           ) : (
@@ -224,24 +224,12 @@ export default function Footer({ onNavigateMedia }) {
                   Trabaja con nosotros
                 </a>
               </li>
-              <li>
-                <a
-                  href="#media"
-                  className="ft-footer__link"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (onNavigateMedia) onNavigateMedia();
-                  }}
-                >
-                  Media
-                </a>
-              </li>
             </ul>
           </nav>
         </div>
 
         {/* Columna 3: Métodos de Pago */}
-        <div className="col-12 col-md-6 col-lg-3 ft-footer__col">
+        <div className="col-12 col-md-6 col-lg ft-footer__col">
           {isDesktop ? (
             <h2 className="ft-footer__col-title">Métodos de pago</h2>
           ) : (
@@ -290,7 +278,7 @@ export default function Footer({ onNavigateMedia }) {
         </div>
 
         {/* Columna 4: Síguenos (Redes Sociales) */}
-        <div className="col-12 col-md-6 col-lg-3 ft-footer__col">
+        <div className="col-12 col-md-6 col-lg ft-footer__col">
           {isDesktop ? (
             <h2 className="ft-footer__col-title">Síguenos</h2>
           ) : (
@@ -419,6 +407,54 @@ export default function Footer({ onNavigateMedia }) {
                 </svg>
               </a>
             </div>
+          </nav>
+        </div>
+
+        {/* Columna 5: Media (Columna pequeña a la derecha de Síguenos) */}
+        <div className="col-12 col-md-6 col-lg-auto ft-footer__col ft-footer__col--media">
+          {isDesktop ? (
+            <h2 className="ft-footer__col-title">Media</h2>
+          ) : (
+            <h2 className="mb-0">
+              <button
+                type="button"
+                className="ft-footer__accordion-btn"
+                onClick={() => toggleColumn('media')}
+                aria-expanded={openCol === 'media'}
+                aria-controls="footer-col-media"
+              >
+                <span>Media</span>
+                <span
+                  className={`ft-footer__accordion-icon${
+                    openCol === 'media' ? ' ft-footer__accordion-icon--open' : ''
+                  }`}
+                  aria-hidden="true"
+                >
+                  ›
+                </span>
+              </button>
+            </h2>
+          )}
+          <nav aria-label="Contenido multimedia">
+            <ul
+              id="footer-col-media"
+              className="ft-footer__list"
+              hidden={!isDesktop && openCol !== 'media'}
+            >
+              <li>
+                <a
+                  href="#media"
+                  className="ft-footer__link"
+                  aria-current={currentView === 'media' ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onNavigateMedia) onNavigateMedia();
+                  }}
+                >
+                  Media
+                </a>
+              </li>
+            </ul>
           </nav>
         </div>
       </div>

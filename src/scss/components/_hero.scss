@@ -61,6 +61,8 @@
     object-fit: cover;
     display: block;
     background-color: #111111;
+    pointer-events: none;
+    user-select: none;
   }
 
   &__caption {
@@ -121,13 +123,14 @@
 
   &__dots {
     position: absolute;
-    top: 1rem;
+    bottom: 1rem;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
     gap: 0.5rem;
     z-index: 10;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
   }
 
   &__control-btn {
@@ -156,6 +159,15 @@
     &:hover,
     &:focus-visible {
       background: rgba(0, 0, 0, 0.75);
+    }
+
+    &--mute {
+      right: 3.25rem;
+    }
+
+    &--muted {
+      border-color: var(--ft-brand-color);
+      color: var(--ft-brand-color);
     }
   }
 }

@@ -117,6 +117,12 @@
       border-bottom: 1px solid var(--ft-border-subtle);
       padding-bottom: 0.5rem;
     }
+
+    &--media {
+      @media (min-width: 992px) {
+        min-width: 110px;
+      }
+    }
   }
 
   &__col-title {

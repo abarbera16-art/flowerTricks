@@ -2,7 +2,6 @@ export default function Header({
   sidebarOpen,
   onToggleSidebar,
   onNavigateHome,
-  onNavigateMedia,
   onNavigateCart,
   onNavigateAuth,
   currentView,
@@ -13,12 +12,12 @@ export default function Header({
 }) {
   return (
     <header
-      className={`ft-header navbar d-flex justify-content-between align-items-center w-100 px-4 px-md-5 ${
+      className={`ft-header w-100 px-4 px-md-5 ${
         sidebarOpen || currentView !== 'home' ? 'ft-header--bordered' : ''
       }`}
     >
       {/* 1. Zona Izquierda: Menú Hamburguesa (32px x 32px) */}
-      <div className="d-flex align-items-center">
+      <div className="ft-header__left d-flex align-items-center">
         <button
           type="button"
           className="ft-btn-icon"
@@ -44,8 +43,8 @@ export default function Header({
         </button>
       </div>
 
-      {/* 2. Zona Central: Branding / Logo con Tipografía Lostar */}
-      <div className="mx-auto">
+      {/* 2. Zona Central: Branding / Logo centrado en el eje real con CSS Grid */}
+      <div className="ft-header__center">
         <button
           type="button"
           className="ft-header__logo"
@@ -57,17 +56,7 @@ export default function Header({
       </div>
 
       {/* 3. Zona Derecha: Oculto en móvil (d-none d-md-flex) con iconos aumentados a 30-32px */}
-      <div className="d-none d-md-flex align-items-center gap-3 gap-lg-4">
-        {/* Enlace/botón clickable a la sección Media */}
-        <button
-          type="button"
-          className={`ft-btn-tab ${currentView === 'media' ? 'ft-btn-tab--active' : ''}`}
-          onClick={onNavigateMedia}
-          aria-current={currentView === 'media' ? 'page' : undefined}
-        >
-          Media
-        </button>
-
+      <div className="ft-header__right d-none d-md-flex align-items-center gap-3 gap-lg-4">
         {/* Icono Modo Noche / Día */}
         <button
           type="button"

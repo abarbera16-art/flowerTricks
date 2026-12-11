@@ -2,33 +2,85 @@ import { useState, useEffect, useRef } from 'react';
 import { HERO_SLIDES } from '../data/mockData';
 import ResponsivePicture from './ResponsivePicture';
 
-export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow }) {
+export default function HeroCarousel({
+  wishlistIds = [],
+  onAddWishlist,
+  onBuyNow,
+  isSoundMuted = false,
+  onToggleSoundMute,
+}) {
   // Inicia en índice 1 ("Rosa centifolia") tal como estipula el diseño original
   const [activeIndex, setActiveIndex] = useState(1);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  const [isPaused, setIsPaused] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  const [isVideoPlaying, setIsVideoPlaying] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return true;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
   const isHoveredRef = useRef(false);
   const heroVideoRef = useRef(null);
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
 
   // Detección de preferencia de movimiento reducido (WCAG 2.2.2)
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     setPrefersReducedMotion(mediaQuery.matches);
 
-    const handleChange = (e) => setPrefersReducedMotion(e.matches);
+    const handleChange = (e) => {
+      setPrefersReducedMotion(e.matches);
+      if (e.matches) {
+        setIsPaused(true);
+      }
+    };
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  // Pausa el vídeo si el usuario cambia a otra diapositiva
+  // Sincroniza reproducción/pausa del vídeo al montar o cambiar de diapositiva
   useEffect(() => {
     const videoEl = heroVideoRef.current;
-    if (videoEl && activeIndex !== 1 && !videoEl.paused) {
-      videoEl.pause();
+    if (!videoEl) return;
+
+    videoEl.defaultMuted = true;
+    videoEl.muted = true;
+
+    const isVideoSlide = Boolean(HERO_SLIDES[activeIndex]?.videoWebm);
+
+    if (!isVideoSlide || prefersReducedMotion) {
+      if (!videoEl.paused) {
+        videoEl.pause();
+      }
+      setIsVideoPlaying(false);
+      return;
     }
-  }, [activeIndex]);
+
+    if (!isPaused) {
+      const playPromise = videoEl.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setIsVideoPlaying(true);
+          })
+          .catch(() => {
+            setIsVideoPlaying(false);
+            setIsPaused(true);
+          });
+      }
+    } else {
+      if (!videoEl.paused) {
+        videoEl.pause();
+      }
+      setIsVideoPlaying(false);
+    }
+  }, [activeIndex, isPaused, prefersReducedMotion]);
 
   // Autoavance cada 4500 ms (se detiene mientras el vídeo se reproduce o está en pausa)
   useEffect(() => {
@@ -60,8 +112,43 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
   };
 
   const togglePause = () => {
+    const videoEl = heroVideoRef.current;
+    const isVideoSlide = Boolean(HERO_SLIDES[activeIndex]?.videoWebm);
+
+    if (isVideoSlide && videoEl) {
+      if (videoEl.paused) {
+        setIsPaused(false);
+        const playPromise = videoEl.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              setIsVideoPlaying(true);
+            })
+            .catch(() => {
+              setIsVideoPlaying(false);
+              setIsPaused(true);
+            });
+        }
+      } else {
+        setIsPaused(true);
+        videoEl.pause();
+        setIsVideoPlaying(false);
+      }
+      return;
+    }
+
     setIsPaused((prev) => !prev);
   };
+
+  const isCurrentSlideVideo = Boolean(HERO_SLIDES[activeIndex]?.videoWebm);
+  const isButtonPaused = isCurrentSlideVideo ? !isVideoPlaying : isPaused;
+  const controlLabel = isCurrentSlideVideo
+    ? isButtonPaused
+      ? 'Reanudar vídeo del carrusel'
+      : 'Pausar vídeo del carrusel'
+    : isButtonPaused
+      ? 'Reanudar rotación automática'
+      : 'Pausar rotación automática';
 
   return (
     <section
@@ -96,18 +183,30 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
                 <video
                   ref={heroVideoRef}
                   id="video-principal"
-                  controls
+                  autoPlay
                   muted
                   loop
                   playsInline
-                  preload="metadata"
                   poster={slide.image}
                   width="1280"
                   height="720"
                   className="ft-hero__image ft-hero__video"
                   aria-label={slide.alt || slide.title}
-                  onPlay={() => setIsVideoPlaying(true)}
-                  onPause={() => setIsVideoPlaying(false)}
+                  onPlay={() => {
+                    setIsVideoPlaying(true);
+                    if (HERO_SLIDES[activeIndexRef.current]?.videoWebm) {
+                      setIsPaused(false);
+                    }
+                  }}
+                  onPause={() => {
+                    setIsVideoPlaying(false);
+                    if (
+                      HERO_SLIDES[activeIndexRef.current]?.videoWebm &&
+                      !heroVideoRef.current?.ended
+                    ) {
+                      setIsPaused(true);
+                    }
+                  }}
                   onEnded={() => setIsVideoPlaying(false)}
                 >
                   <source src={slide.videoWebm} type="video/webm" />
@@ -229,18 +328,70 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
         })}
       </div>
 
-      {/* Botón Accesible Pausar/Reanudar rotación automática (WCAG 2.2.2) */}
+      {/* Botón Global para Silenciar / Activar todos los sonidos de la web */}
+      <button
+        type="button"
+        className={`ft-hero__control-btn ft-hero__control-btn--mute${
+          isSoundMuted ? ' ft-hero__control-btn--muted' : ''
+        }`}
+        onClick={onToggleSoundMute}
+        aria-pressed={isSoundMuted}
+        aria-label={
+          isSoundMuted
+            ? 'Activar todos los sonidos de la web'
+            : 'Silenciar todos los sonidos de la web'
+        }
+        title={
+          isSoundMuted
+            ? 'Activar todos los sonidos de la web'
+            : 'Silenciar todos los sonidos de la web'
+        }
+      >
+        {isSoundMuted ? (
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        ) : (
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        )}
+      </button>
+
+      {/* Botón Accesible Pausar/Reanudar vídeo y rotación automática (WCAG 2.2.2) */}
       <button
         type="button"
         className="ft-hero__control-btn"
         onClick={togglePause}
-        aria-pressed={isPaused}
-        aria-label={
-          isPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática'
-        }
-        title={isPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática'}
+        aria-pressed={isButtonPaused}
+        aria-label={controlLabel}
+        title={controlLabel}
       >
-        {isPaused ? (
+        {isButtonPaused ? (
           <svg
             width="12"
             height="12"

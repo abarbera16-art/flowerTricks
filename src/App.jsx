@@ -9,7 +9,7 @@ import CartView from './components/CartView';
 import Footer from './components/Footer';
 import MobileBottomNav from './components/MobileBottomNav';
 import { mountVanillaAuth } from './vanilla/authVanilla';
-import { preloadSounds, playSound } from './utils/soundEffects';
+import { preloadSounds, playSound, setGlobalSoundMuted } from './utils/soundEffects';
 import {
   PRODUCTS,
   TOP_SALES_PRODUCTS,
@@ -29,6 +29,13 @@ export default function App() {
   const [isSidebarClosing, setIsSidebarClosing] = useState(false);
   const closingTimeoutRef = useRef(null);
   const [user, setUser] = useState(null);
+  const [isSoundMuted, setIsSoundMuted] = useState(() => {
+    try {
+      return localStorage.getItem('ft_sound_muted') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   // 2. Persistencia en localStorage con recuperación segura
   const [theme, setTheme] = useState(() => {
@@ -77,6 +84,43 @@ export default function App() {
   useEffect(() => {
     preloadSounds();
   }, []);
+
+  // Sincronización global de silencio en toda la web (efectos UI + reproductores HTML5)
+  useEffect(() => {
+    setGlobalSoundMuted(isSoundMuted);
+    try {
+      localStorage.setItem('ft_sound_muted', String(isSoundMuted));
+    } catch {
+      // Ignorar error de cuota
+    }
+
+    document.querySelectorAll('audio, video').forEach((mediaEl) => {
+      if (mediaEl.id === 'video-principal') {
+        mediaEl.muted = true;
+        return;
+      }
+      mediaEl.muted = isSoundMuted;
+    });
+
+    if (!isSoundMuted) return undefined;
+
+    const enforceGlobalMute = (event) => {
+      const target = event.target;
+      if (
+        (target instanceof HTMLAudioElement || target instanceof HTMLVideoElement) &&
+        !target.muted
+      ) {
+        target.muted = true;
+      }
+    };
+
+    document.addEventListener('play', enforceGlobalMute, true);
+    document.addEventListener('volumechange', enforceGlobalMute, true);
+    return () => {
+      document.removeEventListener('play', enforceGlobalMute, true);
+      document.removeEventListener('volumechange', enforceGlobalMute, true);
+    };
+  }, [isSoundMuted, currentView]);
 
   // 3. Sincronización de tema (data-theme y data-bs-theme)
   useEffect(() => {
@@ -286,10 +330,6 @@ export default function App() {
           setCurrentView('home');
           handleClearFilters();
         }}
-        onNavigateMedia={() => {
-          setCurrentView('media');
-          handleCloseSidebar();
-        }}
         onNavigateCart={() => setCurrentView('cart')}
         onNavigateAuth={() => setCurrentView('auth')}
         currentView={currentView}
@@ -309,10 +349,6 @@ export default function App() {
             onSearch={handleSearch}
             onSelectCategory={handleSelectCategory}
             onSelectProduct={handleOpenProduct}
-            onNavigateMedia={() => {
-              setCurrentView('media');
-              handleCloseSidebar();
-            }}
           />
         )}
 
@@ -333,6 +369,8 @@ export default function App() {
                   handleAddToCart(productId);
                   setCurrentView('cart');
                 }}
+                isSoundMuted={isSoundMuted}
+                onToggleSoundMute={() => setIsSoundMuted((prev) => !prev)}
               />
             )}
 
@@ -406,7 +444,9 @@ export default function App() {
         )}
 
         {/* VISTA 1B: Sección Media dedicada (Vídeo, Audio y Canvas) */}
-        {currentView === 'media' && <MediaView onBack={() => setCurrentView('home')} />}
+        {currentView === 'media' && (
+          <MediaView onBack={() => setCurrentView('home')} isSoundMuted={isSoundMuted} />
+        )}
 
         {/* VISTA 2: Cesta y Lista de Deseos */}
         {currentView === 'cart' && (
@@ -443,7 +483,7 @@ export default function App() {
       </div>
 
       {/* 3. Footer Global en todas las vistas */}
-      <Footer onNavigateMedia={() => setCurrentView('media')} />
+      <Footer onNavigateMedia={() => setCurrentView('media')} currentView={currentView} />
 
       {/* 4. Barra de Navegación Inferior Fija en Móvil estilo Instagram */}
       <MobileBottomNav
@@ -451,14 +491,9 @@ export default function App() {
           setCurrentView('home');
           handleClearFilters();
         }}
-        onNavigateMedia={() => {
-          setCurrentView('media');
-          handleCloseSidebar();
-        }}
         onToggleTheme={handleToggleTheme}
         onNavigateCart={() => setCurrentView('cart')}
         onNavigateAuth={() => setCurrentView('auth')}
-        currentView={currentView}
         theme={theme}
         cartCount={totalCartUnits}
         user={user}

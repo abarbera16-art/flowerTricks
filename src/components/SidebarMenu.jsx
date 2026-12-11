@@ -7,7 +7,6 @@ export default function SidebarMenu({
   onSearch,
   onSelectCategory,
   onSelectProduct,
-  onNavigateMedia,
   isClosing = false,
 }) {
   const [queryDraft, setQueryDraft] = useState(searchQuery);
@@ -153,19 +152,6 @@ export default function SidebarMenu({
               </li>
             );
           })}
-
-          <li className="ft-sidebar__item pt-1">
-            <button
-              type="button"
-              className="ft-sidebar__category-btn ft-sidebar__category-btn--featured"
-              onClick={onNavigateMedia}
-            >
-              <span>▶ Media</span>
-              <span className="ft-sidebar__category-indicator" aria-hidden="true">
-                ›
-              </span>
-            </button>
-          </li>
         </ul>
       </nav>
     </aside>
