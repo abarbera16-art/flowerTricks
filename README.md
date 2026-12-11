@@ -12,8 +12,8 @@ Todos los recursos finales optimizados se alojan exclusivamente bajo rutas relat
 | :--- | :--- | :--- | :--- | :--- |
 | **Fotografías de catálogo, Hero y banners (8 imágenes)** | **WebP** (`image/webp`) en 2 tamaños (`600w` y nativo `800w`/`1000w`/`1600w`) | **JPEG** (`image/jpeg`) con dimensiones idénticas | `<picture>` + `<source srcset="..." sizes="..." type="image/webp">` + `<img width="..." height="...">` | Reducción del 35 %–82 % de peso, `CLS = 0`, `fetchpriority="high"` en LCP y `loading="lazy"` en el resto. |
 | **Isotipo e iconografía UI** | **SVG vectorial** (`logo-flor.svg` e iconos `<svg>` inline) | Nativo universal HTML5 | `<img src="src/media/img/logo-flor.svg">` y `<svg aria-hidden="true">` | Escalado infinito sin pixelación (8,8 KB) y adaptación automática a `currentColor` en modo claro/oscuro. |
-| **Vídeo del obrador (`1280×720`, 10 s)** | **WebM VP9** (`video/webm`, **592,6 KB**) | **MP4 H.264** (`video/mp4`, **1.316,8 KB**) + enlace de descarga | `<figure class="media-video">` + `<video controls preload="metadata" playsinline poster="...">` + `<track kind="captions">` | El navegador prioriza `.webm` (-55 % frente al `.mp4`), sin `autoplay`, con `aspect-ratio: 16 / 9` fluido. |
-| **Audio ambiental del taller (15,26 s) y SFX** | **OGG Vorbis** (`audio/ogg`, **11,7 KB**) | **MP3** (`audio/mpeg`, **63,8 KB**) + enlace de descarga | `<figure class="media-audio">` + `<audio id="audio-principal" controls preload="metadata">` + `src/js/media.js` (`defer`) | Ahorro del 81,6 % en OGG; eventos `play`, `pause` y `ended` actualizan `aria-live="polite"` y animan `<canvas>`. |
+| **Vídeo del taller (`1280×720`, 10 s)** | **WebM VP9** (`video/webm`, **592,6 KB**) | **MP4 H.264** (`video/mp4`, **1.316,8 KB**) + enlace de descarga | Diapositiva 2 del Hero y vista clickable *Media* (`<video controls preload="metadata" playsinline poster="...">`) + `<track kind="captions">` | El navegador prioriza `.webm` (-55 % frente al `.mp4`), sin `autoplay`, integrado en el Hero original y en *Media*. |
+| **Audio ambiental (15,26 s) y SFX** | **OGG Vorbis** (`audio/ogg`, **11,7 KB**) | **MP3** (`audio/mpeg`, **63,8 KB**) + enlace de descarga | Vista clickable *Media* (`<figure class="media-audio">` + `<audio id="audio-principal" controls>`) + `src/js/media.js` (`defer`) | Ahorro del 81,6 % en OGG; eventos `play`, `pause` y `ended` actualizan `aria-live="polite"` y animan `<canvas>`. |
 
 ---
 
@@ -87,8 +87,8 @@ flowerTricks/
     │   ├── CartView.jsx
     │   ├── Footer.jsx
     │   ├── Header.jsx
-    │   ├── HeroCarousel.jsx
-    │   ├── MediaShowcase.jsx         # Sección semántica de vídeo, audio, estado y canvas
+    │   ├── HeroCarousel.jsx          # Carrusel Hero con <picture> y vídeo .webm/.mp4 con controls
+    │   ├── MediaView.jsx             # Vista clickable "Media" (vídeo, audio, estado y canvas)
     │   ├── MobileBottomNav.jsx
     │   ├── ProductCard.jsx
     │   ├── ProductDetailView.jsx

@@ -77,6 +77,11 @@
       color: var(--ft-text-muted);
     }
 
+    @media (max-width: 575.98px) {
+      flex: 0 0 auto;
+      width: 100%;
+    }
+
     &:focus-visible {
       outline: 2px solid var(--ft-focus);
       outline-offset: 2px;

@@ -2,6 +2,7 @@ export default function Header({
   sidebarOpen,
   onToggleSidebar,
   onNavigateHome,
+  onNavigateMedia,
   onNavigateCart,
   onNavigateAuth,
   currentView,
@@ -57,6 +58,16 @@ export default function Header({
 
       {/* 3. Zona Derecha: Oculto en móvil (d-none d-md-flex) con iconos aumentados a 30-32px */}
       <div className="d-none d-md-flex align-items-center gap-3 gap-lg-4">
+        {/* Enlace/botón clickable a la sección Media */}
+        <button
+          type="button"
+          className={`ft-btn-tab ${currentView === 'media' ? 'ft-btn-tab--active' : ''}`}
+          onClick={onNavigateMedia}
+          aria-current={currentView === 'media' ? 'page' : undefined}
+        >
+          Media
+        </button>
+
         {/* Icono Modo Noche / Día */}
         <button
           type="button"

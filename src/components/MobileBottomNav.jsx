@@ -1,8 +1,10 @@
 export default function MobileBottomNav({
   onNavigateHome,
+  onNavigateMedia,
   onToggleTheme,
   onNavigateCart,
   onNavigateAuth,
+  currentView = 'home',
   theme,
   cartCount = 0,
   user = null,
@@ -36,7 +38,32 @@ export default function MobileBottomNav({
         </svg>
       </button>
 
-      {/* Icono 2: Modo Oscuro / Claro */}
+      {/* Icono 2: Sección Media */}
+      <button
+        type="button"
+        className={`ft-btn-icon ${currentView === 'media' ? 'ft-btn-icon--active' : ''}`}
+        onClick={onNavigateMedia}
+        aria-label="Ir a la sección Media"
+        aria-current={currentView === 'media' ? 'page' : undefined}
+        title="Media"
+      >
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9.5" />
+          <polygon points="10 8.5 16 12 10 15.5 10 8.5" />
+        </svg>
+      </button>
+
+      {/* Icono 3: Modo Oscuro / Claro */}
       <button
         type="button"
         className="ft-btn-icon"

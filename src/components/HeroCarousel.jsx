@@ -6,8 +6,10 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
   // Inicia en índice 1 ("Rosa centifolia") tal como estipula el diseño original
   const [activeIndex, setActiveIndex] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const isHoveredRef = useRef(false);
+  const heroVideoRef = useRef(null);
 
   // Detección de preferencia de movimiento reducido (WCAG 2.2.2)
   useEffect(() => {
@@ -20,9 +22,17 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  // Autoavance cada 4500 ms con pausa en interacción o movimiento reducido
+  // Pausa el vídeo si el usuario cambia a otra diapositiva
   useEffect(() => {
-    if (prefersReducedMotion || isPaused) return undefined;
+    const videoEl = heroVideoRef.current;
+    if (videoEl && activeIndex !== 1 && !videoEl.paused) {
+      videoEl.pause();
+    }
+  }, [activeIndex]);
+
+  // Autoavance cada 4500 ms (se detiene mientras el vídeo se reproduce o está en pausa)
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused || isVideoPlaying) return undefined;
 
     const intervalId = setInterval(() => {
       if (!isHoveredRef.current) {
@@ -31,7 +41,7 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
     }, 4500);
 
     return () => clearInterval(intervalId);
-  }, [activeIndex, isPaused, prefersReducedMotion]);
+  }, [activeIndex, isPaused, isVideoPlaying, prefersReducedMotion]);
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
@@ -82,17 +92,50 @@ export default function HeroCarousel({ wishlistIds = [], onAddWishlist, onBuyNow
               aria-hidden={!isActive}
               aria-label={`Diapositiva ${index + 1} de ${HERO_SLIDES.length}`}
             >
-              <ResponsivePicture
-                srcSetWebp={slide.imageSrcSet}
-                fallbackSrc={slide.imageFallback}
-                sizes="100vw"
-                alt={slide.alt || slide.title}
-                width={slide.imageWidth}
-                height={slide.imageHeight}
-                pictureClassName="ft-hero__picture"
-                className="ft-hero__image"
-                priority={index === 1}
-              />
+              {slide.videoWebm ? (
+                <video
+                  ref={heroVideoRef}
+                  id="video-principal"
+                  controls
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  poster={slide.image}
+                  width="1280"
+                  height="720"
+                  className="ft-hero__image ft-hero__video"
+                  aria-label={slide.alt || slide.title}
+                  onPlay={() => setIsVideoPlaying(true)}
+                  onPause={() => setIsVideoPlaying(false)}
+                  onEnded={() => setIsVideoPlaying(false)}
+                >
+                  <source src={slide.videoWebm} type="video/webm" />
+                  <source src={slide.videoMp4} type="video/mp4" />
+                  <track
+                    kind="captions"
+                    src={slide.videoCaptionsVtt}
+                    srcLang="es"
+                    label="Español"
+                  />
+                  <p>
+                    Tu navegador no puede reproducir este vídeo.{' '}
+                    <a href={slide.videoMp4}>Descárgalo aquí</a>.
+                  </p>
+                </video>
+              ) : (
+                <ResponsivePicture
+                  srcSetWebp={slide.imageSrcSet}
+                  fallbackSrc={slide.imageFallback}
+                  sizes="100vw"
+                  alt={slide.alt || slide.title}
+                  width={slide.imageWidth}
+                  height={slide.imageHeight}
+                  pictureClassName="ft-hero__picture"
+                  className="ft-hero__image"
+                  priority={index === 0}
+                />
+              )}
 
               <div className="ft-hero__caption">
                 <h2 className="ft-hero__title">{slide.title}</h2>

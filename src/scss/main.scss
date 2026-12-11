@@ -33,7 +33,7 @@
 @use 'components/footer';
 @use 'components/auth';
 @use 'components/mobile-nav';
-@use 'components/media-showcase';
+@use 'components/media-view';
 
 // 4. Reglas globales de base (ubicadas después de Bootstrap para ganar por especificidad y orden)
 picture {

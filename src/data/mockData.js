@@ -80,14 +80,13 @@ export const SHOWCASE_MEDIA = {
     width: 1280,
     height: 720,
     caption:
-      'Proceso artesanal de selección de rosas frescas de jardín y ramas de eucalipto aromático en nuestro obrador botánico (720p, 10 s).',
+      'Selección artesanal de rosas frescas de jardín y hojas de eucalipto aromático (720p, 10 s).',
   },
   audio: {
     ogg: 'src/media/audio/campanita.ogg',
     mp3: 'src/media/audio/campanita.mp3',
     captionsVtt: 'src/media/audio/campanita.vtt',
-    caption:
-      'Paisaje sonoro del taller Flower Tricks: campanilla artesanal de bienvenida y resonancia acústica relajante (15,26 s).',
+    caption: 'Campanilla acústica de bienvenida del taller Flower Tricks (15,26 s).',
   },
   logoSvg: 'src/media/img/logo-flor.svg',
 };
@@ -372,7 +371,10 @@ export const HERO_SLIDES = [
     title: 'Rosa centifolia',
     subtitle: 'Especialmente popular en tocados de novia',
     ...MEDIA_IMAGES.rosasCarmesiLluvia,
-    alt: 'Rosas carmesí y rosa antiguo cubiertas de gotas de rocío sobre follaje oscuro',
+    videoWebm: 'src/media/video/rosas-eucalipto-hero.webm',
+    videoMp4: 'src/media/video/rosas-eucalipto-hero.mp4',
+    videoCaptionsVtt: 'src/media/video/rosas-eucalipto-hero.vtt',
+    alt: 'Rosas de jardín en tonos crema y rosado con hojas de eucalipto',
   },
   {
     id: 3,

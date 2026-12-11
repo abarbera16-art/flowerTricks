@@ -27,7 +27,7 @@
     };
   }
 
-  // Dibuja un fotograma de barras/ondas suaves en el canvas decorativo
+  // Dibuja un fotograma de barras suaves en el canvas decorativo
   function drawVisualizerFrame(canvas, isPlaying) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -69,7 +69,9 @@
       cancelAnimationFrame(animationFrameId);
       animationFrameId = null;
     }
-    drawVisualizerFrame(canvas, false);
+    if (canvas && document.body.contains(canvas)) {
+      drawVisualizerFrame(canvas, false);
+    }
   }
 
   // Inicia la animación continua mientras el audio se está reproduciendo
@@ -86,7 +88,7 @@
     }
 
     function renderLoop() {
-      if (audio.paused || audio.ended) {
+      if (!document.body.contains(canvas) || audio.paused || audio.ended) {
         stopCanvasAnimation(canvas);
         return;
       }
@@ -102,10 +104,30 @@
   function updateStatusMessage(element, message, isPlaying) {
     if (!element) return;
     element.textContent = message;
-    element.classList.toggle('ft-media-showcase__status--playing', Boolean(isPlaying));
+    element.classList.toggle('ft-media-view__status--playing', Boolean(isPlaying));
   }
 
-  // Vincula los eventos play, pause y ended a los reproductores si aún no están enlazados
+  // Vincula play, pause y ended a un elemento <video> opcionalmente con aviso visual
+  function bindVideoElement(video, statusEl) {
+    if (!video || video.dataset.mediaBound === 'true') return;
+    video.dataset.mediaBound = 'true';
+
+    video.addEventListener('play', () => {
+      updateStatusMessage(statusEl, 'Reproduciendo vídeo del taller floral...', true);
+    });
+
+    video.addEventListener('pause', () => {
+      if (!video.ended) {
+        updateStatusMessage(statusEl, 'Vídeo en pausa.', false);
+      }
+    });
+
+    video.addEventListener('ended', () => {
+      updateStatusMessage(statusEl, 'Reproducción de vídeo finalizada.', false);
+    });
+  }
+
+  // Vincula los eventos play, pause y ended a los reproductores activos
   function bindMediaElements() {
     const audio = document.getElementById('audio-principal');
     const audioStatus = document.getElementById('audio-status');
@@ -118,7 +140,7 @@
       audio.addEventListener('play', () => {
         updateStatusMessage(
           audioStatus,
-          'Reproduciendo paisaje sonoro del taller (campanilla artesanal)...',
+          'Reproduciendo audio ambiental (campanilla artesanal)...',
           true
         );
         startCanvasAnimation(audio, canvas);
@@ -137,30 +159,11 @@
       });
     }
 
-    const video = document.getElementById('video-principal');
-    const videoStatus = document.getElementById('video-status');
-
-    if (video && video.dataset.mediaBound !== 'true') {
-      video.dataset.mediaBound = 'true';
-
-      video.addEventListener('play', () => {
-        updateStatusMessage(
-          videoStatus,
-          'Reproduciendo vídeo del obrador botánico...',
-          true
-        );
-      });
-
-      video.addEventListener('pause', () => {
-        if (!video.ended) {
-          updateStatusMessage(videoStatus, 'Vídeo en pausa.', false);
-        }
-      });
-
-      video.addEventListener('ended', () => {
-        updateStatusMessage(videoStatus, 'Reproducción de vídeo finalizada.', false);
-      });
-    }
+    bindVideoElement(document.getElementById('video-principal'), null);
+    bindVideoElement(
+      document.getElementById('video-media'),
+      document.getElementById('video-status')
+    );
   }
 
   // Inicialización y observación del contenedor raíz para cambios de vista SPA

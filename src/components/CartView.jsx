@@ -131,7 +131,10 @@ export default function CartView({
         {/* Contenido Condicional: Pestaña Cesta */}
         {activeTab === 'cesta' && (
           <div className="row g-4 align-items-start">
-            <div className="col-12 col-lg-8 col-xl-9">
+            <section
+              className="col-12 col-lg-8 col-xl-9"
+              aria-label="Artículos en la cesta"
+            >
               {cartWithDetails.length === 0 ? (
                 <div className="py-5 text-center">
                   <p className="lead text-muted mb-4">Tu cesta está vacía actualmente.</p>
@@ -246,7 +249,7 @@ export default function CartView({
                   })}
                 </div>
               )}
-            </div>
+            </section>
 
             {/* Resumen lateral de compra */}
             {cartWithDetails.length > 0 && (

@@ -3,7 +3,7 @@ import Header from './components/Header';
 import SidebarMenu from './components/SidebarMenu';
 import HeroCarousel from './components/HeroCarousel';
 import ProductCard from './components/ProductCard';
-import MediaShowcase from './components/MediaShowcase';
+import MediaView from './components/MediaView';
 import ProductDetailView from './components/ProductDetailView';
 import CartView from './components/CartView';
 import Footer from './components/Footer';
@@ -114,6 +114,8 @@ export default function App() {
     let viewTitle = 'FLOWER TRICKS | Floristería Online';
     if (currentView === 'cart') {
       viewTitle = 'Tu Cesta y Deseos | FLOWER TRICKS';
+    } else if (currentView === 'media') {
+      viewTitle = 'Media | FLOWER TRICKS';
     } else if (currentView === 'product') {
       const prod = getProductById(selectedProductId);
       viewTitle = prod
@@ -284,6 +286,10 @@ export default function App() {
           setCurrentView('home');
           handleClearFilters();
         }}
+        onNavigateMedia={() => {
+          setCurrentView('media');
+          handleCloseSidebar();
+        }}
         onNavigateCart={() => setCurrentView('cart')}
         onNavigateAuth={() => setCurrentView('auth')}
         currentView={currentView}
@@ -303,6 +309,10 @@ export default function App() {
             onSearch={handleSearch}
             onSelectCategory={handleSelectCategory}
             onSelectProduct={handleOpenProduct}
+            onNavigateMedia={() => {
+              setCurrentView('media');
+              handleCloseSidebar();
+            }}
           />
         )}
 
@@ -392,11 +402,11 @@ export default function App() {
                 </div>
               )}
             </section>
-
-            {/* Sección Multimedia Semántica: Vídeo (.webm/.mp4), Audio (.ogg/.mp3) y Canvas */}
-            {!isFiltering && <MediaShowcase />}
           </main>
         )}
+
+        {/* VISTA 1B: Sección Media dedicada (Vídeo, Audio y Canvas) */}
+        {currentView === 'media' && <MediaView onBack={() => setCurrentView('home')} />}
 
         {/* VISTA 2: Cesta y Lista de Deseos */}
         {currentView === 'cart' && (
@@ -433,7 +443,7 @@ export default function App() {
       </div>
 
       {/* 3. Footer Global en todas las vistas */}
-      <Footer />
+      <Footer onNavigateMedia={() => setCurrentView('media')} />
 
       {/* 4. Barra de Navegación Inferior Fija en Móvil estilo Instagram */}
       <MobileBottomNav
@@ -441,9 +451,14 @@ export default function App() {
           setCurrentView('home');
           handleClearFilters();
         }}
+        onNavigateMedia={() => {
+          setCurrentView('media');
+          handleCloseSidebar();
+        }}
         onToggleTheme={handleToggleTheme}
         onNavigateCart={() => setCurrentView('cart')}
         onNavigateAuth={() => setCurrentView('auth')}
+        currentView={currentView}
         theme={theme}
         cartCount={totalCartUnits}
         user={user}

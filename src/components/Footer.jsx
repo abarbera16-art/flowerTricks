@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export default function Footer() {
+export default function Footer({ onNavigateMedia }) {
   const [email, setEmail] = useState('');
   const [feedback, setFeedback] = useState({ text: '', type: '' });
   const [isDesktop, setIsDesktop] = useState(true);
@@ -222,6 +222,18 @@ export default function Footer() {
                   onClick={(e) => e.preventDefault()}
                 >
                   Trabaja con nosotros
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#media"
+                  className="ft-footer__link"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onNavigateMedia) onNavigateMedia();
+                  }}
+                >
+                  Media
                 </a>
               </li>
             </ul>

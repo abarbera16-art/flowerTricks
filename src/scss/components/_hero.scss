@@ -60,13 +60,13 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    pointer-events: none;
+    background-color: #111111;
   }
 
   &__caption {
     position: absolute;
     left: 6%;
-    top: 30%;
+    top: 24%;
     z-index: 5;
     text-align: left;
     max-width: 85%;
@@ -80,9 +80,10 @@
     backdrop-filter: blur(2px);
 
     @media (max-width: 575.98px) {
-      top: 22%;
-      left: 5%;
-      max-width: 90%;
+      top: 18%;
+      left: 3.1rem;
+      right: 3.1rem;
+      max-width: none;
       padding: 0.5rem 0.75rem;
     }
   }
@@ -120,10 +121,9 @@
 
   &__dots {
     position: absolute;
-    bottom: 0;
+    top: 1rem;
     left: 50%;
     transform: translateX(-50%);
-    margin-bottom: 0.85rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -132,7 +132,7 @@
 
   &__control-btn {
     position: absolute;
-    bottom: 0.75rem;
+    top: 0.85rem;
     right: 1rem;
     z-index: 10;
     background: rgba(0, 0, 0, 0.45);
