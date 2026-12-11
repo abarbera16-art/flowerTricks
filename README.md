@@ -1,162 +1,56 @@
 # FLOWER TRICKS — Floristería Online & E-Commerce Botánico
 
-Plataforma e-commerce y landing page de floristería de autor desarrollada con **React 18**, **Vite 5**, **Bootstrap 5.3** y arquitectura modular **Sass (SCSS)** bajo metodología **BEM** (*Block, Element, Modifier*). Diseñada y auditada rigurosamente para alcanzar la máxima calificación en accesibilidad web (WCAG 2.1 AA/AAA), compatibilidad responsive, contraste visual verificado matemáticamente y buenas prácticas de ingeniería front-end sin dependencias de backend.
+Plataforma e-commerce y landing page de floristería de autor desarrollada con **React 18**, **Vite 5**, **Bootstrap 5.3** y arquitectura modular **Sass (SCSS)** bajo metodología **BEM** (*Block, Element, Modifier*). Integra un sistema multimedia 100 % responsivo y accesible con imágenes `<picture>` multirresolución (**WebP + respaldo JPG**), reproductores nativos de **vídeo (WebM + respaldo MP4)** y **audio (OGG + respaldo MP3)** con subtítulos **WebVTT**, visualizador en `<canvas>` controlado mediante **JavaScript externo (`defer`)**, compatibilidad verificada cross-device/cross-browser y contraste matemático WCAG 2.1 AA/AAA.
 
 ---
 
-## 📋 Justificación Técnica de Criterios de Evaluación
+## 🎬 Integración Multimedia Responsiva y Tabla de Formatos (Práctica 4)
 
-### 1. Marcado Semántico, DOM y Accesibilidad (Peso: 20%)
-- **Jerarquía estructural HTML5 pura:** Uso estricto de elementos estructurales nativos:
-  - `<header>` con navegación principal y acciones de usuario.
-  - `<aside id="sidebar-navigation">` para el menú lateral y acordeón de categorías.
-  - `<main className="ft-main">` único por vista con su correspondiente `<h1>` temático para lectores de pantalla.
-  - `<section>` y `<article>` para carrusel, zonas de catálogo, fichas de producto y resumen de compra.
-  - `<footer>` global único para todas las vistas.
-- **Formularios y controles accesibles (WCAG 2.1 / W3C):**
-  - Vinculación explícita mediante `<label htmlFor>` e `id` únicos en todos los campos (búsqueda, código promocional, ticket regalo, newsletter y autenticación).
-  - Eliminación de etiquetas contradictorias para garantizar el criterio WCAG 2.5.3 (*Label in Name*).
-  - Atributos `aria-expanded` y `aria-controls` en menús, acordeones y botones de navegación.
-  - Atributo `aria-pressed` en controles conmutables (modo oscuro, diapositivas, pestañas y favoritos).
-  - Regiones dinámicas `aria-live="polite"` y `role="status"` para anuncios en vivo de resultados de búsqueda, feedback de cupones, avisos de newsletter y confirmación de adición al carrito.
-- **Navegación por teclado y foco visible (WCAG 2.4.7 y 1.4.11):**
-  - Indicador común de foco con anillo perimetral de alto contraste (`outline: 2px solid var(--ft-focus); outline-offset: 2px`).
-  - Adaptación nativa a preferencias de movimiento reducido (`@media (prefers-reduced-motion: reduce)`) que detiene animaciones y transiciones de carrusel y acordeones.
-- **Áreas táctiles mínimas (WCAG 2.5.8):** Botones e iconos con área interactiva superior a 24×24 px (padding mínimo adaptado).
+Todos los recursos finales optimizados se alojan exclusivamente bajo rutas relativas en `src/media/` (`img/`, `video/` y `audio/`) con nombres normalizados en minúsculas y `kebab-case`:
 
-### 2. Estilos, Metodología BEM y Responsive (Peso: 30%)
-- **Nomenclatura BEM rigurosa:**
-  - Bloques principales: `.ft-header`, `.ft-sidebar`, `.ft-hero`, `.ft-card`, `.ft-cart`, `.ft-product-detail`, `.ft-footer`, `.ft-auth`.
-  - Elementos y modificadores sin colisiones de ámbito ni selectores anidados en cascada excesiva.
-- **Integración fluida con Grid de Bootstrap 5:**
-  - Empleo de `container-fluid`, `row` y sistemas de columnas adaptables (`col-12 col-sm-6 col-lg-3` / `col-lg-4`) sin recurrir a reglas forzadas ni `!important` (salvo en la regla estándar de accesibilidad `prefers-reduced-motion`).
-- **Microinteracciones cuidadas:**
-  - Reutilización transversal del mixin `@mixin interactive-button` con curva Bézier elástica (`cubic-bezier(0.34, 1.56, 0.64, 1)`), escala física de transformación y conmutación de borde perimetral en estados `:hover`, `:focus-visible` y `:active`.
-  - Corrección de la compensación vertical en flechas del carrusel (`&:active { transform: translateY(-50%) scale(0.97); }`) para evitar saltos de eje.
-  - Enlaces con `display: inline-block` para permitir la transformación física de escala.
-
-### 3. Arquitectura Modular Sass, Bootstrap y Modo Claro/Oscuro (Peso: 30%)
-- **Organización modular en `src/scss/`:**
-  - `abstracts/_fonts.scss`: Declaración `@font-face` para la tipografía local Lostar.
-  - `abstracts/_variables.scss`: Tokens de diseño, sobrescrituras de Bootstrap y variables CSS reactivas de tema.
-  - `abstracts/_mixins.scss`: Mixins reutilizables de microinteracción y centrado.
-  - `components/_botones.scss`: Variantes estandarizadas de botones e iconos.
-  - `components/_header.scss`: Estilos del encabezado y logo de marca.
-  - `components/_sidebar.scss`: Menú lateral, buscador y paneles del acordeón.
-  - `components/_hero.scss`: Carrusel de diapositivas horizontales con autoavance.
-  - `components/_product-card.scss`: Tarjetas de producto y sección Top Ventas.
-  - `components/_product-detail.scss`: Ficha ampliada de producto a dos columnas.
-  - `components/_cart.scss`: Vistas de cesta, lista de deseos, controles de cantidad y resumen.
-  - `components/_footer.scss`: Pie de página con acordeón móvil y newsletter.
-  - `components/_auth.scss`: Tarjeta y campos de autenticación Vanilla JS.
-  - `main.scss`: Punto de entrada único compilado por Vite.
-- **Solución a la causa raíz del Modo Oscuro:**
-  - Se configuró Bootstrap mediante `@use 'bootstrap/scss/bootstrap' with (...)` al inicio del flujo Sass.
-  - Las reglas propias (`body`, `.ft-*`) se compilan **después** del código de Bootstrap en el archivo CSS resultante, garantizando que prevalezcan por orden natural de cascada.
-  - Sincronización simultánea de `data-theme` y `data-bs-theme` en el elemento `<html>` junto con la directiva CSS estándar `color-scheme: light / dark`.
-
-### 4. Módulo de Autenticación en Vanilla JavaScript Puro (Requisito Obligatorio)
-- Implementado en `src/vanilla/authVanilla.js` mediante la función exportada `mountVanillaAuth(containerElement, onAuthSuccess)`.
-- Construido **100% mediante la API nativa del DOM** (`document.createElement`, `appendChild`, `addEventListener`, `classList`), sin emplear JSX, `useState` ni hooks de React para el formulario ni su validación.
-- Alternancia de modos «Iniciar Sesión» y «Registrarse» mediante pestañas accesibles (`aria-pressed`).
-- Validación en cliente con control de errores por campo (`aria-invalid`, `aria-describedby`) y retorno de función destructora `destroy()` para evitar fugas de memoria en `React.StrictMode`.
+| Tipo de recurso | Formato principal (1.ª opción) | Formato de respaldo (Fallback) | Implementación HTML / JS | Ventaja técnica lograda |
+| :--- | :--- | :--- | :--- | :--- |
+| **Fotografías de catálogo, Hero y banners (8 imágenes)** | **WebP** (`image/webp`) en 2 tamaños (`600w` y nativo `800w`/`1000w`/`1600w`) | **JPEG** (`image/jpeg`) con dimensiones idénticas | `<picture>` + `<source srcset="..." sizes="..." type="image/webp">` + `<img width="..." height="...">` | Reducción del 35 %–82 % de peso, `CLS = 0`, `fetchpriority="high"` en LCP y `loading="lazy"` en el resto. |
+| **Isotipo e iconografía UI** | **SVG vectorial** (`logo-flor.svg` e iconos `<svg>` inline) | Nativo universal HTML5 | `<img src="src/media/img/logo-flor.svg">` y `<svg aria-hidden="true">` | Escalado infinito sin pixelación (8,8 KB) y adaptación automática a `currentColor` en modo claro/oscuro. |
+| **Vídeo del obrador (`1280×720`, 10 s)** | **WebM VP9** (`video/webm`, **592,6 KB**) | **MP4 H.264** (`video/mp4`, **1.316,8 KB**) + enlace de descarga | `<figure class="media-video">` + `<video controls preload="metadata" playsinline poster="...">` + `<track kind="captions">` | El navegador prioriza `.webm` (-55 % frente al `.mp4`), sin `autoplay`, con `aspect-ratio: 16 / 9` fluido. |
+| **Audio ambiental del taller (15,26 s) y SFX** | **OGG Vorbis** (`audio/ogg`, **11,7 KB**) | **MP3** (`audio/mpeg`, **63,8 KB**) + enlace de descarga | `<figure class="media-audio">` + `<audio id="audio-principal" controls preload="metadata">` + `src/js/media.js` (`defer`) | Ahorro del 81,6 % en OGG; eventos `play`, `pause` y `ended` actualizan `aria-live="polite"` y animan `<canvas>`. |
 
 ---
 
-## 🎨 Tipografía Local «Lostar»
-
-- **Ubicación:** `public/fonts/Lostar.ttf` (copiada del entorno de desarrollo local).
-- **Declaración:** En `src/scss/abstracts/_fonts.scss` mediante `@font-face` con `font-display: swap`. Pre-cargada en `index.html` mediante `<link rel="preload">`.
-- **Aplicación:** Integrada en la variable `$ft-font-logo: 'Lostar', 'Playfair Display', Georgia, serif;`, utilizada en el logotipo principal del encabezado (`.ft-header__logo`) y en la marca del pie de página (`.ft-footer__brand`), renderizada con `font-weight: normal` para respetar el trazo nativo sin forzar negritas artificiales.
-- **Licencia:** Tipografía de autor para uso formativo y académico en el proyecto.
-
----
-
-## 🔍 Tabla Oficial de Ratios de Contraste WCAG 2.1
-
-Valores calculados mediante el algoritmo matemático oficial de Luminancia Relativa de la W3C (verificados con `node scripts/verify.js`):
-
-| Elemento / Combinación | Primer Plano | Fondo | Ratio Calculado | Nivel WCAG |
-|---|---|---|---|---|
-| **Texto de Botón CTA** (`--ft-on-accent` sobre celeste) | `#1A1A1A` | `#76B5C5` | **7.61 : 1** | **AAA** (Excede 4.5:1) |
-| **Texto de Botón CTA (Hover)** | `#1A1A1A` | `#5CA2B4` | **6.04 : 1** | **AA** (Excede 4.5:1) |
-| **Texto de Botón CTA en Modo Oscuro** | `#1A1A1A` | `#63A8B9` | **6.49 : 1** | **AA** (Excede 4.5:1) |
-| **Texto de Badge** (`--ft-on-brand` sobre terracota) | `#1A1A1A` | `#D48C84` | **6.53 : 1** | **AA** (Excede 4.5:1) |
-| **Texto de Badge en Modo Oscuro** | `#1A1A1A` | `#E29D96` | **7.87 : 1** | **AAA** (Excede 4.5:1) |
-| **Logo y Corazón Activo Claro** (`--ft-brand-color-text`) | `#A9594F` | `#FFFDF9` | **4.89 : 1** | **AA** (Excede 4.5:1) |
-| **Logo y Corazón Activo Oscuro** | `#E29D96` | `#18181A` | **8.02 : 1** | **AAA** (Excede 4.5:1) |
-| **Texto Principal en Modo Claro** | `#1A1A1A` | `#FFFDF9` | **17.13 : 1** | **AAA** (Excede 7.0:1) |
-| **Texto Principal en Modo Oscuro** | `#F5F3EF` | `#18181A` | **16.00 : 1** | **AAA** (Excede 7.0:1) |
-| **Texto Muted / Secundario Claro** | `#555555` | `#FFFDF9` | **7.34 : 1** | **AAA** (Excede 4.5:1) |
-| **Texto Muted / Secundario Oscuro** | `#B0B0B8` | `#18181A` | **8.23 : 1** | **AAA** (Excede 4.5:1) |
-| **Indicador de Foco Visible Claro** (`--ft-focus`) | `#287487` | `#FFFDF9` | **5.25 : 1** | **AA** (Excede 3.0:1) |
-| **Indicador de Foco Visible Oscuro** (`--ft-focus`) | `#8FD5E5` | `#18181A` | **10.82 : 1** | **AAA** (Excede 3.0:1) |
-
----
-
-## 🛒 Modelo de Datos y Decisión de Precios
-
-- **Catálogo centralizado:** En `src/data/mockData.js` con array único `PRODUCTS` donde cada producto cuenta con `{ id, name, price, image, alt, description, category }`.
-- **Decisión de precio para «Ramo Boda mediano»:** Siguiendo la especificación oficial, su precio de **50,99 €** se trata como **precio UNITARIO**. Al contener 2 unidades en la cesta inicial, el subtotal correspondiente es `2 × 50,99 € = 101,98 €`.
-- **Cálculo de la Cesta Inicial:**
-  - Ramo tulipanes mixto: 19,99 € × 1 ud. = 19,99 €
-  - Ramo Boda mediano: 50,99 € × 2 uds. = 101,98 €
-  - Ramo rosas clásico: 22,99 € × 1 ud. = 22,99 €
-  - **Unidades totales en Header:** 4 unidades
-  - **Subtotal general:** 144,96 €
-  - **Total con cupón `FLORES10` (-10%):** 130,46 €
-- **Nota de demostración:** El cupón promocional `FLORES10`, la suscripción a newsletter y el módulo de login/registro operan como demostración en cliente; no envían credenciales a ningún servidor ni persisten contraseñas en `localStorage`.
-
----
-
-## 📱 Resoluciones Verificadas
-
-Se ha comprobado el diseño responsive sin desbordamiento horizontal en los 6 viewports estándar:
-1. **320 × 568 px** (Móvil compacto / iPhone SE)
-2. **375 × 667 px** (Móvil mediano / iPhone 8)
-3. **430 × 932 px** (Móvil grande / iPhone 15 Pro Max)
-4. **768 × 1024 px** (Tablet / iPad vertical)
-5. **1366 × 768 px** (Portátil estándar)
-6. **1920 × 1080 px** (Monitor Desktop Full HD)
-
----
-
-## 🚀 Puesta en Marcha
+## 🚀 Puesta en Marcha (Vite y VS Code Live Server)
 
 ### Prerrequisitos
-- **Node.js:** v20.19.0 o superior (el entorno actual dispone de Node v26.13.0).
-- **npm:** v10 o superior (instalado npm 11.20.0).
+- **Node.js:** v20.19.0 o superior.
+- **npm:** v10 o superior.
 
-### Comandos de Ejecución
+### Opción A — Servidor de desarrollo con Vite (recomendado durante el desarrollo)
 
-1. **Instalación de dependencias:**
+1. **Instalar dependencias:**
    ```bash
    npm install
    ```
-2. **Servidor local de desarrollo:**
+2. **Levantar servidor local con recarga instantánea:**
    ```bash
    npm run dev
    ```
-3. **Análisis estático de linter (ESLint con límite de 0 avisos):**
-   ```bash
-   npm run lint
-   ```
-4. **Comprobación de formateo (Prettier):**
-   ```bash
-   npm run check-format
-   ```
-5. **Formateo automático de código:**
-   ```bash
-   npm run format
-   ```
-6. **Compilación de producción para Vite:**
+   Abre la URL indicada en terminal (por defecto `http://localhost:5173`).
+
+### Opción B — Ejecución con la extensión *Live Server* de VS Code
+
+Dado que la interfaz utiliza componentes **React (`.jsx`)** y hojas **Sass (`.scss`)**, los navegadores necesitan la versión compilada en HTML/CSS/JS estándar que Vite genera en `dist/` con rutas relativas (`base: './'`):
+
+1. **Generar la compilación estática con rutas relativas y copia de `src/media/`:**
    ```bash
    npm run build
    ```
-7. **Verificación de catálogo y contraste matemático:**
-   ```bash
-   node scripts/verify.js
-   ```
+2. **Abrir con Live Server:**
+   En VS Code, haz clic derecho sobre **`dist/index.html`** → **«Open with Live Server»** (puerto `5500`). Todas las rutas relativas (`src/media/img/...`, `src/media/video/...`, `src/media/audio/...` y `src/js/media.js`) cargan directamente con estado `200 OK`.
+
+### Comandos de Calidad y Verificación
+
+- **Linter estático (ESLint + `jsx-a11y`, límite 0 avisos):** `npm run lint`
+- **Comprobación de formato (Prettier):** `npm run check-format`
+- **Verificación de catálogo y contraste WCAG:** `node scripts/verify.js`
 
 ---
 
@@ -168,15 +62,24 @@ flowerTricks/
 ├── .gitignore
 ├── .prettierignore
 ├── .prettierrc
-├── index.html
+├── index.html                        # HTML5 raíz (lang="es", favicon SVG, media.js con defer)
+├── LICENCIAS.md                      # Autoría, licencias y comparativa de optimización
 ├── package.json
 ├── README.md
-├── vite.config.js
+├── TESTING.md                        # Reporte cross-device y cross-browser (Práctica 4)
+├── TESTING.pdf                       # Versión PDF exportada del reporte (máx. 2 páginas)
+├── vite.config.js                    # Configuración con base relativa './' y copia de src/media
+├── docs/
+│   ├── capturas/                     # Evidencias iPhone 14 Pro, Pixel 7, Chromium y Firefox 162
+│   ├── w3c-css.png
+│   ├── w3c-html.png
+│   └── w3c-react.png
+├── media-bruto/                      # Recursos originales sin optimizar (muestra comparativa)
 ├── public/
 │   └── fonts/
-│       └── Lostar.ttf
+│       └── Lostar.ttf                # Tipografía local de marca
 ├── scripts/
-│   └── verify.js
+│   └── verify.js                     # Auditoría matemática de catálogo y contraste WCAG
 └── src/
     ├── App.jsx
     ├── main.jsx
@@ -185,48 +88,53 @@ flowerTricks/
     │   ├── Footer.jsx
     │   ├── Header.jsx
     │   ├── HeroCarousel.jsx
+    │   ├── MediaShowcase.jsx         # Sección semántica de vídeo, audio, estado y canvas
+    │   ├── MobileBottomNav.jsx
     │   ├── ProductCard.jsx
     │   ├── ProductDetailView.jsx
+    │   ├── ResponsivePicture.jsx     # Componente <picture> con srcset WebP + respaldo JPG
     │   └── SidebarMenu.jsx
     ├── data/
-    │   └── mockData.js
+    │   └── mockData.js               # Catálogo y dimensiones reales de cada imagen
+    ├── js/
+    │   └── media.js                  # Interactividad externa Vanilla JS (play/pause/ended + canvas)
+    ├── media/
+    │   ├── audio/                    # campanita (.ogg/.mp3/.vtt) + 4 efectos UI (.ogg/.mp3)
+    │   ├── img/                      # 8 fotos (.webp, -600.webp y .jpg) + logo-flor.svg
+    │   └── video/                    # rosas-eucalipto-hero (.webm, .mp4 y .vtt)
     ├── scss/
-    │   ├── abstracts/
-    │   │   ├── _fonts.scss
-    │   │   ├── _mixins.scss
-    │   │   └── _variables.scss
-    │   ├── components/
-    │   │   ├── _auth.scss
-    │   │   ├── _botones.scss
-    │   │   ├── _cart.scss
-    │   │   ├── _footer.scss
-    │   │   ├── _header.scss
-    │   │   ├── _hero.scss
-    │   │   ├── _product-card.scss
-    │   │   ├── _product-detail.scss
-    │   │   └── _sidebar.scss
-    │   └── main.scss
+    │   ├── abstracts/                # _fonts.scss, _mixins.scss, _variables.scss
+    │   ├── components/               # Parciales BEM (_hero, _media-showcase, _cart, etc.)
+    │   └── main.scss                 # Punto de entrada Sass y reglas base img/picture
+    ├── utils/
+    │   └── soundEffects.js
     └── vanilla/
         └── authVanilla.js
 ```
 
 ---
 
+## 📋 Justificación Técnica de Accesibilidad, Semántica y Contraste WCAG 2.1
+
+- **Jerarquía HTML5 semántica:** `<header>`, `<aside>`, `<main>` con un único `<h1>`, `<section>`, `<article>`, `<figure>` / `<figcaption>` y `<footer>`, sin estilos inline ni atributos `onclick` en el HTML.
+- **Regiones vivas y accesibilidad multimedia:** Avisos dinámicos con `role="status"` y `aria-live="polite"`, pistas `<track kind="captions">` en español, `<canvas aria-hidden="true">` respetuoso con `prefers-reduced-motion: reduce` y foco perimetral visible (`--ft-focus`).
+
+| Elemento / Combinación | Primer Plano | Fondo | Ratio Calculado | Nivel WCAG |
+|---|---|---|---|---|
+| **Texto de Botón CTA** (`--ft-on-accent` sobre celeste) | `#1A1A1A` | `#76B5C5` | **7.61 : 1** | **AAA** |
+| **Texto de Botón CTA (Hover)** | `#1A1A1A` | `#5CA2B4` | **6.04 : 1** | **AA** |
+| **Texto de Badge** (`--ft-on-brand` sobre terracota) | `#1A1A1A` | `#D48C84` | **6.53 : 1** | **AA** |
+| **Logo y Estado Multimedia Claro** (`--ft-brand-color-text`) | `#A9594F` | `#FFFDF9` | **4.89 : 1** | **AA** |
+| **Logo y Estado Multimedia Oscuro** | `#E29D96` | `#18181A` | **8.02 : 1** | **AAA** |
+| **Texto Principal en Modo Claro** | `#1A1A1A` | `#FFFDF9` | **17.13 : 1** | **AAA** |
+| **Texto Principal en Modo Oscuro** | `#F5F3EF` | `#18181A` | **16.00 : 1** | **AAA** |
+
+---
+
 ## 📊 Resultados Reales de Validación
 
-- **Validador W3C HTML5 (*Nu Html Checker* vía API oficial):** **0 errores, 0 advertencias**.
-
-  ![Validación W3C HTML5 sin errores](docs/w3c-html.png)
-
+- **Validador W3C HTML5 (*Nu Html Checker*):** **0 errores, 0 advertencias** (tanto en `index.html` como en el DOM completo renderizado con `<picture>`, `<video>`, `<audio>`, `<track>` y `<canvas>`).
 - **Validador W3C CSS (*Jigsaw*):** **0 errores de sintaxis**.
-
-  ![Validación W3C CSS sin errores](docs/w3c-css.png)
-
-- **Validación del DOM Completo Renderizado en React:** **0 errores**.
-
-  ![Validación de página renderizada con React](docs/w3c-react.png)
-
-- **ESLint:** Código 0. 0 errores, 0 avisos (`--max-warnings 0`).
-- **Prettier:** Código 0. 100% de los archivos alineados con las reglas de estilo.
-- **Compilación de producción (`npm run build`):** Código 0. Paquete generado en `dist/` en 3,46 segundos sin incidencias.
-- **Script de contraste (`node scripts/verify.js`):** 13/13 pruebas superadas satisfactoriamente (todas AA o AAA).
+- **ESLint (`--max-warnings 0`):** **0 errores, 0 avisos**.
+- **Prettier:** **100 %** de los archivos alineados con las reglas de estilo (indentación de 2 espacios).
+- **Testing Cross-Device / Cross-Browser:** Verificado en **Chromium 158** y **Mozilla Firefox 162.0** (ver [TESTING.md](TESTING.md) y [TESTING.pdf](TESTING.pdf)).

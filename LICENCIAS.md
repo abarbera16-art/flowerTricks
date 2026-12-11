@@ -1,6 +1,6 @@
 # Licencias y optimización multimedia - FlowerTricks (RA3 DIW)
 
-Originales en `/media-bruto/` y versiones finales en `/src/media/` (copiadas en `/public/media/` para Vite). Ningún archivo supera los 100 MB (el mayor pesa 2.81 MB en bruto y 1.29 MB optimizado).
+Originales en `/media-bruto/` y versiones finales optimizadas con sus variantes responsivas y formatos de respaldo en `/src/media/`. Ningún archivo supera los 50 MB (el mayor pesa 2.81 MB en bruto y 1.29 MB en respaldo MP4; el vídeo principal `.webm` pesa solo 592.6 KB).
 
 ## 1. Licencias y fuentes
 
@@ -24,14 +24,14 @@ Las licencias de Pexels, Unsplash y Pixabay permiten uso comercial/no comercial 
 
 | Archivo final | Archivo original | Autor | Fuente | Licencia |
 | :--- | :--- | :--- | :--- | :--- |
-| `rosas-eucalipto-hero.mp4` | `rosas-eucalipto-hero.mp4` | Mikhail Nilov | <https://www.pexels.com/video/a-beautiful-roses-with-leaves-8247218/> | Pexels License |
+| `rosas-eucalipto-hero.webm` / `.mp4` | `rosas-eucalipto-hero.mp4` | Mikhail Nilov | <https://www.pexels.com/video/a-beautiful-roses-with-leaves-8247218/> | Pexels License |
 
 ### Audio
 
 | Archivo final | Archivo original | Autor | Fuente | Licencia |
 | :--- | :--- | :--- | :--- | :--- |
 | `add-cart.mp3` | `freesound_community-water-drop-3-84577.mp3` | freesound_community | <https://pixabay.com/sound-effects/film-special-effects-water-drop-3-84577/> | Pixabay Content License |
-| `favorite.mp3` | `freesound_community-chime-74910.mp3` | freesound_community (origen Freesound: ikonochris, `Chime.aif` ID 213380) | <https://pixabay.com/sound-effects/film-special-effects-chime-74910/> | CC0 1.0 (Freesound ID 213380) / Pixabay Content License |
+| `campanita.ogg` / `.mp3` y `favorite.ogg` / `.mp3` | `freesound_community-chime-74910.mp3` | freesound_community (origen Freesound: ikonochris, `Chime.aif` ID 213380) | <https://pixabay.com/sound-effects/film-special-effects-chime-74910/> | CC0 1.0 (Freesound ID 213380) / Pixabay Content License |
 | `dark-mode.mp3` | `freesound_community-ui-click-43196.mp3` | freesound_community | <https://pixabay.com/sound-effects/ui-click-43196/> | Pixabay Content License |
 | `remove-cart.mp3` | `universfield-air-swoosh-352049.mp3` | Universfield | <https://pixabay.com/sound-effects/air-swoosh-352049/> | Pixabay Content License |
 
